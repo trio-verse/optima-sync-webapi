@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Workspace\Members\StoreWorkspaceMemberRequest;
 use App\Http\Resources\V1\OrganizationMemberResource;
 use App\Models\WorksapceModels\Workspace;
-use App\Models\WorksapceModels\WorkspaceMember;
 use App\Services\Workspace\WorkspaceMemberService;
 
 /**
@@ -32,7 +31,7 @@ class WorkspaceMemberController extends Controller
      */
     public function store(StoreWorkspaceMemberRequest $request, Workspace $workspace)
     {
-        $member = $this->memberService->addMember($workspace, (int) $request->validated('organization_member_id'));
+        $member = $this->memberService->addMember($workspace, (int) $request->validated('user_id'));
 
         return ApiResponse::success(
             new OrganizationMemberResource($member->organizationMember->load('user')),
@@ -44,9 +43,9 @@ class WorkspaceMemberController extends Controller
     /**
      * Remove Workspace Member.
      */
-    public function destroy(Workspace $workspace, WorkspaceMember $member)
+    public function destroy(Workspace $workspace, int $userId)
     {
-        $this->memberService->delete($workspace, $member);
+        $this->memberService->delete($workspace, $userId);
 
         return ApiResponse::success([], 'Member removed successfully');
     }

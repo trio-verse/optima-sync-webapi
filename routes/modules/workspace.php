@@ -10,7 +10,8 @@ Route::apiResource('workspaces', WorkspaceController::class);
 Route::prefix('workspaces')->group(function () {
     // members
     Route::apiResource('{workspace}/members', WorkspaceMemberController::class)
-        ->only(['index', 'store', 'destroy']);
+        ->only(['index', 'store', 'destroy'])
+        ->parameters(['members' => 'user_id']);
     // tasks
     Route::apiResource('{workspace}/tasks', TaskController::class)->except(['show']);
     Route::post('{workspace}/tasks/{task}/change-status', [TaskController::class, 'changeStatus']);

@@ -34,7 +34,7 @@ test('organization members can be added, listed, and removed from a workspace', 
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
         ->postJson("/api/v1/workspaces/{$workspace->id}/members", [
-            'member_id' => $member->id,
+            'user_id' => $member->id,
         ])
         ->assertCreated()
         ->assertJsonPath('data.id', $organizationMember->id);
@@ -43,9 +43,7 @@ test('organization members can be added, listed, and removed from a workspace', 
         ->assertOk()
         ->assertJsonPath('data.0.id', $organizationMember->id);
 
-    $workspaceMember = $workspace->workspaceMembers()->firstOrFail();
-
-    $this->deleteJson("/api/v1/workspaces/{$workspace->id}/members/{$workspaceMember->id}")
+    $this->deleteJson("/api/v1/workspaces/{$workspace->id}/members/{$member->id}")
         ->assertOk()
         ->assertJsonPath('message', 'Member removed successfully');
 
@@ -70,7 +68,7 @@ test('a workspace member cannot be added twice', function () {
         'updated_at' => now(),
     ]);
 
-    $payload = ['member_id' => $member->id];
+    $payload = ['user_id' => $member->id];
 
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
@@ -101,7 +99,7 @@ test('a workspace member cannot be added from another organization', function ()
         'updated_at' => now(),
     ]);
 
-    $payload = ['member_id' => $member->id];
+    $payload = ['user_id' => $member->id];
 
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization1->id)
@@ -180,7 +178,7 @@ test('can not assign member to task from out of the workspace', function () {
         'updated_at' => now(),
     ]);
 
-    $payload = ['member_id' => $member->id];
+    $payload = ['user_id' => $member->id];
 
     // add org Member to workspace
     $this->actingAs($owner, 'sanctum')
@@ -250,7 +248,7 @@ test('workspace members can edit tasks', function () {
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
         ->postJson("/api/v1/workspaces/{$workspace->id}/members", [
-            'member_id' => $member->id,
+            'user_id' => $member->id,
         ])
         ->assertCreated();
 
@@ -291,7 +289,7 @@ test('workspace members can delete tasks', function () {
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
         ->postJson("/api/v1/workspaces/{$workspace->id}/members", [
-            'member_id' => $member->id,
+            'user_id' => $member->id,
         ])
         ->assertCreated();
 
@@ -329,7 +327,7 @@ test('workspace members can Store tasks', function () {
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
         ->postJson("/api/v1/workspaces/{$workspace->id}/members", [
-            'member_id' => $member->id,
+            'user_id' => $member->id,
         ])
         ->assertCreated();
 
@@ -372,7 +370,7 @@ test('workspace members can only see the workspaces they are members of', functi
     $this->actingAs($owner, 'sanctum')
         ->withHeader('X-Organization-Id', (string) $organization->id)
         ->postJson("/api/v1/workspaces/{$workspace1->id}/members", [
-            'member_id' => $member->id,
+            'user_id' => $member->id,
         ])
         ->assertCreated();
 
